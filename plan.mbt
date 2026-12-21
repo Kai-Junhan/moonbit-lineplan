@@ -1,33 +1,36 @@
 ///|
 /// A nonempty contiguous group, indexed from first through last inclusive.
+#derive(Eq, Debug, ToJson)
 pub struct Zone {
-  first : Int
-  last : Int
-  station : Int
-  load : Int
+  first : Int32
+  last : Int32
+  station : Int32
+  load : Int32
   cost : Int64
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Eq, Debug, ToJson)
 pub struct Plan {
   total : Int64
   zones : Array[Zone]
-} derive(Eq, Debug, ToJson)
+}
 
 ///|
+#derive(Debug)
 pub suberror PlanError {
   InvalidInput(String)
-} derive(Debug)
+}
 
 ///|
 /// Minimize the sum of weight * distance with exactly k contiguous zones.
 /// Coordinates are sorted, distinct and nonnegative. None means infeasible.
 pub fn solve(
-  x : Array[Int],
-  weights : Array[Int],
-  k : Int,
-  capacity : Int,
-  radius : Int,
+  x : Array[Int32],
+  weights : Array[Int32],
+  k : Int32,
+  capacity : Int32,
+  radius : Int32,
 ) -> Plan? raise PlanError {
   let (sums, moments) = prepare(x, weights, k, capacity, radius)
   let n = x.length()
@@ -97,17 +100,17 @@ pub fn solve(
     b = a
   }
   zones.rev_in_place()
-  Some({ total: best[k][n], zones })
+  Some({ total: best[k][n], zones, })
 }
 
 ///|
 fn prepare(
-  x : Array[Int],
-  weights : Array[Int],
-  k : Int,
-  capacity : Int,
-  radius : Int,
-) -> (Array[Int], Array[Int64]) raise PlanError {
+  x : Array[Int32],
+  weights : Array[Int32],
+  k : Int32,
+  capacity : Int32,
+  radius : Int32,
+) -> (Array[Int32], Array[Int64]) raise PlanError {
   let n = x.length()
   if n < 1 ||
     n > 2000 ||

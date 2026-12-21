@@ -4,7 +4,7 @@ test "minimum radius and count versus all feasible partitions at every radius" {
     for mask = 0; mask < 1 << x.length(); mask = mask + 1 {
       let w = Array::makei(x.length(), i => 1 + ((mask >> i) & 1))
       for cap = 1; cap <= 10; cap = cap + 1 {
-        let minima : Array[Int?] = Array::make(x.length(), None)
+        let minima : Array[Int32?] = Array::make(x.length(), None)
         for r = 0; r <= 5; r = r + 1 {
           let mut count = None
           for k = 1; k <= x.length(); k = k + 1 {

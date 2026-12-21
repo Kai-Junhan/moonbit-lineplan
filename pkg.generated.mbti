@@ -3,35 +3,38 @@ package "Kai-Junhan/lineplan"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
-pub fn min_radius(Array[Int], Array[Int], Int, Int) -> Int? raise PlanError
+pub fn min_radius(Array[Int32], Array[Int32], Int32, Int32) -> Int32? raise PlanError
 
-pub fn min_stations(Array[Int], Array[Int], Int, Int) -> Int? raise PlanError
+pub fn min_stations(Array[Int32], Array[Int32], Int32, Int32) -> Int32? raise PlanError
 
-pub fn solve(Array[Int], Array[Int], Int, Int, Int) -> Plan? raise PlanError
+pub fn solve(Array[Int32], Array[Int32], Int32, Int32, Int32) -> Plan? raise PlanError
 
 // Errors
+#derive(@debug.Debug)
 pub suberror PlanError {
   InvalidInput(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Plan {
   total : Int64
   zones : Array[Zone]
-} derive(Eq, ToJson, @debug.Debug)
+}
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub struct Zone {
-  first : Int
-  last : Int
-  station : Int
-  load : Int
+  first : Int32
+  last : Int32
+  station : Int32
+  load : Int32
   cost : Int64
-} derive(Eq, ToJson, @debug.Debug)
+}
 
 // Type aliases
 
 // Traits
-

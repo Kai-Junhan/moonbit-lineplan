@@ -1,12 +1,12 @@
 ///|
 /// Exhaustively enumerate boundaries and integer sites without prefix sums or medians.
 fn brute(
-  x : Array[Int],
-  w : Array[Int],
-  a : Int,
-  k : Int,
-  cap : Int,
-  r : Int,
+  x : Array[Int32],
+  w : Array[Int32],
+  a : Int32,
+  k : Int32,
+  cap : Int32,
+  r : Int32,
 ) -> Int64 {
   if k == 0 {
     return if a == x.length() { 0L } else { -1L }
@@ -101,7 +101,13 @@ test "ties and singleton zones" {
 }
 
 ///|
-fn rejected(x : Array[Int], w : Array[Int], k : Int, c : Int, r : Int) -> Bool {
+fn rejected(
+  x : Array[Int32],
+  w : Array[Int32],
+  k : Int32,
+  c : Int32,
+  r : Int32,
+) -> Bool {
   try solve(x, w, k, c, r) catch {
     _ => true
   } noraise {
