@@ -1,0 +1,31 @@
+name: Verify LinePlan
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/install.sh"
+          bash "$RUNNER_TEMP/install.sh" '1.0.0-rc1+3c0520448'
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Verify format, builds, tests and examples
+        run: |
+          moon fmt --check
+          for target in js wasm-gc
+          do
+            moon check --target "$target"
+            moon build --target "$target"
+            moon test --target "$target"
+            moon run cmd/demo --target "$target" > "$RUNNER_TEMP/$target.txt"
+          done
+          diff -u "$RUNNER_TEMP/js.txt" "$RUNNER_TEMP/wasm-gc.txt"
+          moon package
+
