@@ -1,0 +1,33 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Kai-Junhan/lineplan"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn solve(Array[Int], Array[Int], Int, Int, Int) -> Plan? raise PlanError
+
+// Errors
+pub suberror PlanError {
+  InvalidInput(String)
+} derive(@debug.Debug)
+
+// Types and methods
+pub struct Plan {
+  total : Int64
+  zones : Array[Zone]
+} derive(Eq, ToJson, @debug.Debug)
+
+pub struct Zone {
+  first : Int
+  last : Int
+  station : Int
+  load : Int
+  cost : Int64
+} derive(Eq, ToJson, @debug.Debug)
+
+// Type aliases
+
+// Traits
+
