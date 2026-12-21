@@ -1,0 +1,7 @@
+import {
+  "Kai-Junhan/lineplan",
+}
+
+options(
+  "is-main": true,
+)
