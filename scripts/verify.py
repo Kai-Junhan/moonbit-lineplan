@@ -30,6 +30,8 @@ with zipfile.ZipFile(work / "source.zip") as archive:
     archive.extractall(source)
 log["sha256"] = {p.relative_to(source).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in source.rglob("*") if p.is_file()}
+# Isolate the staging tree from any parent checkout's ignore rules.
+run("git","init","-q")
 run("moon","version","--all")
 run("moon","fmt","--check")
 outputs = []
@@ -46,8 +48,19 @@ run("moon","package")
 package, = (source / "_build/publish").glob("*.zip")
 with zipfile.ZipFile(package) as z:
     log["package_files"] = z.namelist()
-    if any("docs/" in f or "validation/" in f or f.endswith(".py") for f in z.namelist()):
-        raise RuntimeError("unexpected private file")
+    required = {"moon.mod","moon.pkg","plan.mbt","limits.mbt","README.md","LICENSE",
+                "plan_wbtest.mbt","limits_wbtest.mbt","cmd/demo/main.mbt","cmd/demo/moon.pkg"}
+    if not required.issubset(z.namelist()) or set(z.namelist()) - set(log["sha256"]):
+        raise RuntimeError(z.namelist())
+    for name in z.namelist():
+        if hashlib.sha256(z.read(name)).hexdigest() != log["sha256"][name]:
+            raise RuntimeError(name)
+    source = source / "_build" / "consumer"
+    z.extractall(source)
+for target in ["js","wasm-gc"]:
+    run("moon","test","--target",target)
+    if run("moon","run","cmd/demo","--target",target) != outputs[0]:
+        raise RuntimeError("packaged demo differs")
 log["status"] = "PASS"
 save()
 print(work / "report.json")
