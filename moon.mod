@@ -2,6 +2,8 @@ name = "Kai-Junhan/lineplan"
 
 version = "0.1.0"
 
+repository = "https://github.com/Kai-Junhan/moonbit-lineplan"
+
 license = "Apache-2.0"
 
 readme = "README.md"

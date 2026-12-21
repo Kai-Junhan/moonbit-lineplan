@@ -4,7 +4,17 @@
 
 ## 安装与运行
 
-使用 MoonBit 编译器 `1.0.0-rc1+3c0520448` 和 Node.js 24。取得源码后，在包含 moon.mod 的目录执行
+在已有 MoonBit 模块中执行 `moon add Kai-Junhan/lineplan@0.1.0`，然后在调用方的 `moon.pkg` 中添加导入。
+
+```moonbit
+import {
+  "Kai-Junhan/lineplan",
+}
+```
+
+在 `fn main` 中调用 `println((try! @lineplan.min_stations([0, 2, 4], [3, 3, 3], 5, 4)).unwrap())`，结果为 3。每个点的需求都为 3，任意两个点合并都会超过单站容量 5。
+
+[项目源码和完整示例](https://github.com/Kai-Junhan/moonbit-lineplan) 使用 MoonBit 编译器 `1.0.0-rc1+3c0520448` 和 Node.js 24。取得源码后，在包含 moon.mod 的目录执行
 
 ```sh
 moon fmt --check
