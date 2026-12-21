@@ -6,6 +6,10 @@ import {
 }
 
 // Values
+pub fn min_radius(Array[Int], Array[Int], Int, Int) -> Int? raise PlanError
+
+pub fn min_stations(Array[Int], Array[Int], Int, Int) -> Int? raise PlanError
+
 pub fn solve(Array[Int], Array[Int], Int, Int, Int) -> Plan? raise PlanError
 
 // Errors

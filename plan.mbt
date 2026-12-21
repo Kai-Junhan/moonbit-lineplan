@@ -29,34 +29,8 @@ pub fn solve(
   capacity : Int,
   radius : Int,
 ) -> Plan? raise PlanError {
+  let (sums, moments) = prepare(x, weights, k, capacity, radius)
   let n = x.length()
-  if n < 1 ||
-    n > 2000 ||
-    weights.length() != n ||
-    k < 1 ||
-    k > n ||
-    k > 100 ||
-    capacity < 1 ||
-    radius < 0 {
-    raise InvalidInput(
-      "expected 1..2000 points, matching loads, 1..min(n,100) stations, positive capacity and nonnegative radius",
-    )
-  }
-  let sums = [0]
-  let moments = [0L]
-  for i = 0; i < n; i = i + 1 {
-    if x[i] < 0 ||
-      x[i] > 1000000 ||
-      (i > 0 && x[i] <= x[i - 1]) ||
-      weights[i] <= 0 ||
-      weights[i] > 1000000000 - sums[i] {
-      raise InvalidInput(
-        "check increasing coordinates in 0..1000000 and positive loads with total <= 1000000000",
-      )
-    }
-    sums.push(sums[i] + weights[i])
-    moments.push(moments[i] + weights[i].to_int64() * x[i].to_int64())
-  }
   let r = if radius > 1000000 { 1000000 } else { radius }
   let best = Array::makei(k + 1, _ => Array::make(n + 1, -1L))
   let cut = Array::makei(k + 1, _ => Array::make(n + 1, -1))
@@ -124,4 +98,43 @@ pub fn solve(
   }
   zones.rev_in_place()
   Some({ total: best[k][n], zones })
+}
+
+///|
+fn prepare(
+  x : Array[Int],
+  weights : Array[Int],
+  k : Int,
+  capacity : Int,
+  radius : Int,
+) -> (Array[Int], Array[Int64]) raise PlanError {
+  let n = x.length()
+  if n < 1 ||
+    n > 2000 ||
+    weights.length() != n ||
+    k < 1 ||
+    k > n ||
+    k > 100 ||
+    capacity < 1 ||
+    radius < 0 {
+    raise InvalidInput(
+      "expected 1..2000 points, matching loads, 1..min(n,100) stations, positive capacity and nonnegative radius",
+    )
+  }
+  let sums = [0]
+  let moments = [0L]
+  for i = 0; i < n; i = i + 1 {
+    if x[i] < 0 ||
+      x[i] > 1000000 ||
+      (i > 0 && x[i] <= x[i - 1]) ||
+      weights[i] <= 0 ||
+      weights[i] > 1000000000 - sums[i] {
+      raise InvalidInput(
+        "check increasing coordinates in 0..1000000 and positive loads with total <= 1000000000",
+      )
+    }
+    sums.push(sums[i] + weights[i])
+    moments.push(moments[i] + weights[i].to_int64() * x[i].to_int64())
+  }
+  (sums, moments)
 }
