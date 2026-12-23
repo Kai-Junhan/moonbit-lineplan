@@ -32,7 +32,7 @@ pub fn min_stations(
   capacity : Int32,
   radius : Int32,
 ) -> Int32? raise PlanError {
-  ignore(prepare(x, weights, 1, capacity, radius))
+  validate(x, weights, 1, capacity, radius)
   greedy_count(x, weights, capacity, radius)
 }
 
@@ -44,7 +44,7 @@ pub fn min_radius(
   k : Int32,
   capacity : Int32,
 ) -> Int32? raise PlanError {
-  ignore(prepare(x, weights, k, capacity, 0))
+  validate(x, weights, k, capacity, 0)
   let mut hi = (x[x.length() - 1] - x[0] + 1) / 2
   if greedy_count(x, weights, capacity, hi).unwrap_or(k + 1) > k {
     return None

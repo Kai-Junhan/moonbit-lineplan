@@ -32,7 +32,13 @@ pub fn solve(
   capacity : Int32,
   radius : Int32,
 ) -> Plan? raise PlanError {
-  let (sums, moments) = prepare(x, weights, k, capacity, radius)
+  validate(x, weights, k, capacity, radius)
+  let sums = [0]
+  let moments = [0L]
+  for i, weight in weights {
+    sums.push(sums[i] + weight)
+    moments.push(moments[i] + weight.to_int64() * x[i].to_int64())
+  }
   let n = x.length()
   let r = if radius > 1000000 { 1000000 } else { radius }
   let best = Array::makei(k + 1, _ => Array::make(n + 1, -1L))
@@ -40,7 +46,9 @@ pub fn solve(
   let site = Array::makei(k + 1, _ => Array::make(n + 1, 0))
   best[0][0] = 0L
   // Each edge [a,b) extends finalized prefix states. Both cursors move right.
-  for a = 0; a < n; a = a + 1 {
+  // With one station the only reachable prefix is the empty prefix.
+  let starts = if k == 1 { 1 } else { n }
+  for a = 0; a < starts; a = a + 1 {
     let mut m = a
     let mut split = a
     for b = a + 1; b <= n; b = b + 1 {
@@ -104,13 +112,13 @@ pub fn solve(
 }
 
 ///|
-fn prepare(
+fn validate(
   x : Array[Int32],
   weights : Array[Int32],
   k : Int32,
   capacity : Int32,
   radius : Int32,
-) -> (Array[Int32], Array[Int64]) raise PlanError {
+) -> Unit raise PlanError {
   let n = x.length()
   if n < 1 ||
     n > 2000 ||
@@ -124,20 +132,17 @@ fn prepare(
       "expected 1..2000 points, matching loads, 1..min(n,100) stations, positive capacity and nonnegative radius",
     )
   }
-  let sums = [0]
-  let moments = [0L]
+  let mut total = 0
   for i = 0; i < n; i = i + 1 {
     if x[i] < 0 ||
       x[i] > 1000000 ||
       (i > 0 && x[i] <= x[i - 1]) ||
       weights[i] <= 0 ||
-      weights[i] > 1000000000 - sums[i] {
+      weights[i] > 1000000000 - total {
       raise InvalidInput(
         "check increasing coordinates in 0..1000000 and positive loads with total <= 1000000000",
       )
     }
-    sums.push(sums[i] + weights[i])
-    moments.push(moments[i] + weights[i].to_int64() * x[i].to_int64())
+    total += weights[i]
   }
-  (sums, moments)
 }
