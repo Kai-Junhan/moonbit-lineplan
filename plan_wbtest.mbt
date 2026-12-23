@@ -114,3 +114,42 @@ fn rejected(
     _ => false
   }
 }
+
+///|
+test "single station covers the full range or rejects the request" {
+  let x = Array::makei(2000, i => i)
+  let w = Array::make(2000, 1)
+  let p = solve(x, w, 1, 2000, 2000).unwrap()
+  assert_true(p.total == 1000000L && p.zones[0].station == 999)
+  assert_true(solve(x, w, 1, 1999, 2000) is None)
+  assert_true(solve(x, w, 1, 2000, 999) is None)
+}
+
+///|
+test "station and input limits" {
+  assert_true(
+    rejected(Array::makei(2001, i => i), Array::make(2001, 1), 1, 1, 0),
+  )
+  assert_true(
+    rejected(Array::makei(101, i => i), Array::make(101, 1), 101, 1, 0),
+  )
+  assert_true(rejected([0], [1], 0, 1, 0))
+  assert_true(rejected([0], [1], 2, 1, 0))
+  assert_true(rejected([0], [1], 1, 0, 0))
+  assert_true(rejected([0], [], 1, 1, 0))
+}
+
+///|
+test "thresholds validate the whole input before returning infeasible" {
+  let bad_order = try min_stations([2, 1], [5, 1], 1, 1) catch {
+    InvalidInput(_) => true
+  } noraise {
+    _ => false
+  }
+  let overflow = try min_radius([0, 1], [1000000000, 1], 1, 1) catch {
+    InvalidInput(_) => true
+  } noraise {
+    _ => false
+  }
+  assert_true(bad_order && overflow)
+}
