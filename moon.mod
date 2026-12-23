@@ -1,6 +1,6 @@
 name = "Kai-Junhan/lineplan"
 
-version = "0.1.0"
+version = "0.1.1"
 
 repository = "https://github.com/Kai-Junhan/moonbit-lineplan"
 

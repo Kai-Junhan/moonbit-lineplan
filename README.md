@@ -4,7 +4,7 @@
 
 ## 安装与运行
 
-在已有 MoonBit 模块中执行 `moon add Kai-Junhan/lineplan@0.1.0`，然后在调用方的 `moon.pkg` 中添加导入。
+在已有 MoonBit 模块中执行 `moon add Kai-Junhan/lineplan@0.1.1`，然后在调用方的 `moon.pkg` 中添加导入。
 
 ```moonbit
 import {
