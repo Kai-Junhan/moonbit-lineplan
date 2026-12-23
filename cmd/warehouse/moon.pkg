@@ -1,0 +1,6 @@
+import {
+  "Kai-Junhan/lineplan",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
