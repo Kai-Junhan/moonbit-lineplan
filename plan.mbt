@@ -35,6 +35,33 @@ pub fn solve(
   validate(x, weights, k, capacity, radius)
   let n = x.length()
   let r = if radius > 1000000 { 1000000 } else { radius }
+  if k == 1 {
+    if x[n - 1] - x[0] > 2 * r {
+      return None
+    }
+    let mut load = 0
+    for w in weights {
+      load += w
+    }
+    if load > capacity {
+      return None
+    }
+    let mut seen = 0
+    let mut m = 0
+    while 2 * (seen + weights[m]) < load {
+      seen += weights[m]
+      m += 1
+    }
+    let station = x[m].max(x[n - 1] - r).min(x[0] + r)
+    let mut cost = 0L
+    for i, w in weights {
+      cost += w.to_int64() * (x[i] - station).abs().to_int64()
+    }
+    return Some({
+      total: cost,
+      zones: [Zone::{ first: 0, last: n - 1, station, load, cost, }],
+    })
+  }
   // Greedy scans give the fewest zones on either side of each cut.
   let prefix = Array::make(n + 1, 0)
   let suffix = Array::make(n + 1, 0)
@@ -74,9 +101,7 @@ pub fn solve(
   let site = Array::makei(k + 1, _ => Array::make(n + 1, 0))
   best[0][0] = 0L
   // Each edge [a,b) extends finalized prefix states. Both cursors move right.
-  // With one station the only reachable prefix is the empty prefix.
-  let starts = if k == 1 { 1 } else { n }
-  for a = 0; a < starts; a = a + 1 {
+  for a = 0; a < n; a = a + 1 {
     if prefix[a] + suffix[a] > k {
       continue
     }
