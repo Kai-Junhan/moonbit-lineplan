@@ -33,14 +33,42 @@ pub fn solve(
   radius : Int32,
 ) -> Plan? raise PlanError {
   validate(x, weights, k, capacity, radius)
+  let n = x.length()
+  let r = if radius > 1000000 { 1000000 } else { radius }
+  // Greedy scans give the fewest zones on either side of each cut.
+  let prefix = Array::make(n + 1, 0)
+  let suffix = Array::make(n + 1, 0)
+  let mut first = 0
+  let mut last = n - 1
+  let mut front = 0
+  let mut back = 0
+  for i = 0; i < n; i = i + 1 {
+    if weights[i] > capacity {
+      return None
+    }
+    if front + weights[i] > capacity || x[i] - x[first] > 2 * r {
+      first = i
+      front = 0
+    }
+    front += weights[i]
+    prefix[i + 1] = prefix[first] + 1
+    let t = n - 1 - i
+    if back + weights[t] > capacity || x[last] - x[t] > 2 * r {
+      last = t
+      back = 0
+    }
+    back += weights[t]
+    suffix[t] = suffix[last + 1] + 1
+  }
+  if prefix[n] > k {
+    return None
+  }
   let sums = [0]
   let moments = [0L]
   for i, weight in weights {
     sums.push(sums[i] + weight)
     moments.push(moments[i] + weight.to_int64() * x[i].to_int64())
   }
-  let n = x.length()
-  let r = if radius > 1000000 { 1000000 } else { radius }
   let best = Array::makei(k + 1, _ => Array::make(n + 1, -1L))
   let cut = Array::makei(k + 1, _ => Array::make(n + 1, -1))
   let site = Array::makei(k + 1, _ => Array::make(n + 1, 0))
@@ -49,6 +77,9 @@ pub fn solve(
   // With one station the only reachable prefix is the empty prefix.
   let starts = if k == 1 { 1 } else { n }
   for a = 0; a < starts; a = a + 1 {
+    if prefix[a] + suffix[a] > k {
+      continue
+    }
     let mut m = a
     let mut split = a
     for b = a + 1; b <= n; b = b + 1 {
@@ -76,8 +107,13 @@ pub fn solve(
       let right = moments[b] -
         moments[split] -
         center.to_int64() * (sums[b] - sums[split]).to_int64()
-      let start = if k > n - b { k - (n - b) } else { 1 }
-      for j = start; j <= k && j <= a + 1; j = j + 1 {
+      // Leave enough stations for the suffix and at least one point per station.
+      let start = if k - (n - b) > prefix[a] + 1 {
+        k - (n - b)
+      } else {
+        prefix[a] + 1
+      }
+      for j = start; j <= k - suffix[b] && j <= a + 1; j = j + 1 {
         let before = best[j - 1][a]
         if before < 0L {
           continue
