@@ -30,10 +30,23 @@ jobs:
           done
           diff -u "$RUNNER_TEMP/js.txt" "$RUNNER_TEMP/wasm-gc.txt"
           python3 scripts/verify.py
+      - name: Exercise published LinePlan from an independent module
+        working-directory: .github/consumer
+        run: |
+          moon update
+          moon check --target js
+          moon fmt --check
+          for target in js wasm-gc
+          do
+            moon test --target "$target" | tee "$GITHUB_WORKSPACE/validation/consumer-$target.txt"
+          done
+        shell: bash
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           if-no-files-found: error
           name: lineplan-checks
-          path: validation/*/report.json
+          path: |
+            validation/*/report.json
+            validation/consumer-*.txt
 

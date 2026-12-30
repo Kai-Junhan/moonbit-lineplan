@@ -84,6 +84,23 @@ moon test --target wasm-gc
 
 运行 `python scripts/verify.py` 可对当前 Git 提交的源码与解压包分别进行双后端测试和三个示例校验。报告保存在 validation 下的提交编号目录。pruning_wbtest.mbt 额外用 32 种负载、6 种容量、5 种半径和 5 种站数验证 4,800 组不等距案例。
 
+## 从使用者项目复核已发布版本
+
+在 GitHub 仓库根目录执行以下命令。独立项目使用 Mooncakes 中的 `Kai-Junhan/lineplan@0.1.2`，首次安装需要联网。
+
+```sh
+cd .github/consumer
+moon update
+moon check --target js
+moon test --target js
+moon test --target wasm-gc
+cd ../..
+```
+
+两个后端各应通过 4 项测试。测试从公开接口读取分区，逐点复算负载与成本，检查半径减一后的无解情况、错误输入和坐标平移。坐标整体移动 999989 个单位后，站址应移动相同距离，成本和分区下标保持不变。
+
+仓库根目录的 11 项测试验证本地源码。独立项目固定使用已发布版本。后续发版时需同步更新 `.github/consumer/moon.mod`，并重新执行上述命令。
+
 ## 验证与许可
 
 plan_wbtest.mbt 枚举小规模切分和整数站址，与求解器比较总成本并重新核算每段。limits_wbtest.mbt 另验最少站数、最小半径和 2,000 点样本。测试数据均为构造样例。算法由通用动态规划、加权中位数和贪心原理独立实现，开发与文档使用 AI 辅助。采用 [Apache-2.0](LICENSE)。
