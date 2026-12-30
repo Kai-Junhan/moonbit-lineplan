@@ -42,11 +42,21 @@ def check_warehouse(target):
     if header != "stations=2 radius=5" or json.loads(body) != expected:
         raise RuntimeError((header, body))
 
+def check_patrol(target):
+    lines = run("moon","run","cmd/patrol","--target",target).splitlines()
+    expected = {"total":"10","zones":[
+        dict(first=0,last=1,station=0,load=2,cost="3"),
+        dict(first=2,last=3,station=15,load=2,cost="7")]}
+    if lines[:-1] != ["two teams at 3 km: infeasible", "teams at 3 km: 3",
+                      "radius for two teams: 4 km"] or json.loads(lines[-1]) != expected:
+        raise RuntimeError(lines)
+
 outputs = []
 for target in ["js","wasm-gc"]:
     for action in ["check","build","test"]:
         run("moon",action,"--target",target)
     check_warehouse(target)
+    check_patrol(target)
     outputs.append(run("moon","run","cmd/demo","--target",target))
 lines = outputs[0].splitlines()
 if outputs[0] != outputs[1] or len(lines)!=5 or lines[:2]!=["3","4"] or lines[4]!="infeasible":
@@ -57,7 +67,7 @@ run("moon","package")
 package, = (source / "_build/publish").glob("*.zip")
 with zipfile.ZipFile(package) as z:
     log["package_files"] = z.namelist()
-    required = {"solver_bench_test.mbt","cmd/warehouse/main.mbt","cmd/warehouse/moon.pkg","moon.mod","moon.pkg","plan.mbt","limits.mbt","README.md","LICENSE",
+    required = {"cmd/patrol/main.mbt","cmd/patrol/moon.pkg","pruning_wbtest.mbt","solver_bench_test.mbt","cmd/warehouse/main.mbt","cmd/warehouse/moon.pkg","moon.mod","moon.pkg","plan.mbt","limits.mbt","README.md","LICENSE",
                 "plan_wbtest.mbt","limits_wbtest.mbt","cmd/demo/main.mbt","cmd/demo/moon.pkg"}
     if not required.issubset(z.namelist()) or set(z.namelist()) - set(log["sha256"]):
         raise RuntimeError(z.namelist())
@@ -69,6 +79,7 @@ with zipfile.ZipFile(package) as z:
 for target in ["js","wasm-gc"]:
     run("moon","test","--target",target)
     check_warehouse(target)
+    check_patrol(target)
     if run("moon","run","cmd/demo","--target",target) != outputs[0]:
         raise RuntimeError("packaged demo differs")
 log["status"] = "PASS"
